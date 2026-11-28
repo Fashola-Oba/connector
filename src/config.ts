@@ -1,0 +1,89 @@
+import { z } from "zod";
+
+const NETWORKS = {
+  testnet: {
+    horizonUrl: "https://horizon-testnet.stellar.org",
+    passphrase: "Test SDF Network ; September 2015",
+  },
+  public: {
+    horizonUrl: "https://horizon.stellar.org",
+    passphrase: "Public Global Stellar Network ; September 2015",
+  },
+} as const;
+
+const schema = z.object({
+  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  DATABASE_URL: z.string().min(1),
+
+  STELLAR_NETWORK: z.enum(["testnet", "public"]).default("testnet"),
+  HORIZON_URL: z.url().optional(),
+  TREASURY_SECRET: z.string().regex(/^S[A-Z2-7]{55}$/, "not a valid Stellar secret key"),
+
+  FINERACT_BASE_URL: z.url().default("http://localhost:8080"),
+  FINERACT_TENANT: z.string().min(1).default("default"),
+  FINERACT_USER: z.string().min(1).default("mifos"),
+  FINERACT_PASSWORD: z.string().min(1).default("password"),
+
+  WEBHOOK_SECRET: z.string().min(16, "must be at least 16 characters"),
+});
+
+export type Config = {
+  port: number;
+  databaseUrl: string;
+  stellar: {
+    network: "testnet" | "public";
+    horizonUrl: string;
+    passphrase: string;
+    treasurySecret: string;
+  };
+  fineract: {
+    baseUrl: string;
+    tenant: string;
+    user: string;
+    password: string;
+  };
+  webhookSecret: string;
+};
+
+export class ConfigError extends Error {
+  constructor(public readonly problems: string[]) {
+    super(`Invalid configuration:\n${problems.map((p) => `  ${p}`).join("\n")}`);
+  }
+}
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const parsed = schema.safeParse(env);
+  if (!parsed.success) {
+    // only name the variable and the rule, never echo the value back
+    const problems = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`);
+    throw new ConfigError(problems);
+  }
+  const e = parsed.data;
+  const net = NETWORKS[e.STELLAR_NETWORK];
+  return {
+    port: e.PORT,
+    databaseUrl: e.DATABASE_URL,
+    stellar: {
+      network: e.STELLAR_NETWORK,
+      horizonUrl: e.HORIZON_URL ?? net.horizonUrl,
+      passphrase: net.passphrase,
+      treasurySecret: e.TREASURY_SECRET,
+    },
+    fineract: {
+      baseUrl: e.FINERACT_BASE_URL.replace(/\/+$/, ""),
+      tenant: e.FINERACT_TENANT,
+      user: e.FINERACT_USER,
+      password: e.FINERACT_PASSWORD,
+    },
+    webhookSecret: e.WEBHOOK_SECRET,
+  };
+}
+
+// safe to log
+export function describeConfig(c: Config) {
+  return {
+    port: c.port,
+    stellar: { network: c.stellar.network, horizonUrl: c.stellar.horizonUrl },
+    fineract: { baseUrl: c.fineract.baseUrl, tenant: c.fineract.tenant },
+  };
+}
