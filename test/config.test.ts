@@ -59,6 +59,10 @@ describe("loadConfig", () => {
     expect(() => loadConfig({ ...base, WEBHOOK_SECRET: "short" })).toThrow(ConfigError);
   });
 
+  it("rejects a webhook secret that would break a url path", () => {
+    expect(() => loadConfig({ ...base, WEBHOOK_SECRET: "0123456789/abcdef?x=1" })).toThrow(ConfigError);
+  });
+
   it("rejects an unknown network", () => {
     expect(() => loadConfig({ ...base, STELLAR_NETWORK: "mainnet" })).toThrow(ConfigError);
   });

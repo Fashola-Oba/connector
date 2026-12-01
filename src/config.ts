@@ -24,7 +24,8 @@ const schema = z.object({
   FINERACT_USER: z.string().min(1).default("mifos"),
   FINERACT_PASSWORD: z.string().min(1).default("password"),
 
-  WEBHOOK_SECRET: z.string().min(16, "must be at least 16 characters"),
+  // goes into a url path, so keep it to url safe characters
+  WEBHOOK_SECRET: z.string().regex(/^[A-Za-z0-9_-]{16,}$/, "must be 16+ characters of letters, digits, _ or -"),
 });
 
 export type Config = {

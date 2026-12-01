@@ -1,0 +1,9 @@
+{
+  "headers": {
+    "x-fineract-entity": "LOAN",
+    "x-fineract-action": "DISBURSE",
+    "fineract-platform-tenantid": "default",
+    "content-type": "application/json; charset=UTF-8"
+  },
+  "body": "{\"createdByName\":\"mifos\",\"request\":{\"actualDisbursementDate\":\"01 December 2026\",\"dateFormat\":\"dd MMMM yyyy\",\"locale\":\"en\"},\"clientId\":1,\"createdBy\":1,\"officeId\":1,\"entityName\":\"LOAN\",\"response\":{\"clientId\":1,\"loanId\":3,\"resourceId\":3,\"subResourceId\":7,\"changes\":{\"locale\":\"en\",\"dateFormat\":\"dd MMMM yyyy\",\"actualDisbursementDate\":\"01 December 2026\",\"status\":{\"id\":300,\"code\":\"loanStatusType.active\",\"value\":\"Active\",\"pendingApproval\":false,\"waitingForDisbursal\":false,\"active\":true,\"closedObligationsMet\":false,\"closedWrittenOff\":false,\"closedRescheduled\":false,\"closed\":false,\"overpaid\":false}},\"resourceExternalId\":\"cap-loan-3\"},\"createdByFullName\":\"App Administrator\",\"actionName\":\"DISBURSE\",\"timestamp\":\"2026-12-01T00:23:13.800204179Z\"}"
+}

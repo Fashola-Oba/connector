@@ -1,0 +1,9 @@
+{
+  "headers": {
+    "x-fineract-entity": "LOAN",
+    "x-fineract-action": "APPROVE",
+    "fineract-platform-tenantid": "default",
+    "content-type": "application/json; charset=UTF-8"
+  },
+  "body": "{\"createdByName\":\"mifos\",\"request\":{\"approvedOnDate\":\"01 December 2026\",\"dateFormat\":\"dd MMMM yyyy\",\"locale\":\"en\"},\"clientId\":1,\"createdBy\":1,\"officeId\":1,\"entityName\":\"LOAN\",\"response\":{\"clientId\":1,\"loanId\":3,\"resourceId\":3,\"changes\":{\"dateFormat\":\"dd MMMM yyyy\",\"approvedOnDate\":\"01 December 2026\",\"locale\":\"en\",\"status\":{\"id\":200,\"code\":\"loanStatusType.approved\",\"value\":\"Approved\",\"pendingApproval\":false,\"waitingForDisbursal\":true,\"active\":false,\"closedObligationsMet\":false,\"closedWrittenOff\":false,\"closedRescheduled\":false,\"closed\":false,\"overpaid\":false}},\"resourceExternalId\":\"cap-loan-3\"},\"createdByFullName\":\"App Administrator\",\"actionName\":\"APPROVE\",\"timestamp\":\"2026-12-01T00:23:13.264259686Z\"}"
+}

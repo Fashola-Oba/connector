@@ -1,0 +1,9 @@
+{
+  "headers": {
+    "x-fineract-entity": "LOAN",
+    "x-fineract-action": "WRITEOFF",
+    "fineract-platform-tenantid": "default",
+    "content-type": "application/json; charset=UTF-8"
+  },
+  "body": "{\"createdByName\":\"mifos\",\"request\":{\"transactionDate\":\"01 December 2026\",\"note\":\"cap writeoff\",\"dateFormat\":\"dd MMMM yyyy\",\"locale\":\"en\"},\"clientId\":1,\"createdBy\":1,\"officeId\":1,\"entityName\":\"LOAN\",\"response\":{\"clientId\":1,\"loanId\":3,\"resourceId\":10,\"changes\":{\"transactionDate\":\"01 December 2026\",\"locale\":\"en\",\"dateFormat\":\"dd MMMM yyyy\",\"status\":{\"id\":601,\"code\":\"loanStatusType.closed.written.off\",\"value\":\"Closed (written off)\",\"pendingApproval\":false,\"waitingForDisbursal\":false,\"active\":false,\"closedObligationsMet\":false,\"closedWrittenOff\":true,\"closedRescheduled\":false,\"closed\":true,\"overpaid\":false},\"closedOnDate\":\"01 December 2026\",\"writtenOffOnDate\":\"01 December 2026\",\"note\":\"cap writeoff\"}},\"createdByFullName\":\"App Administrator\",\"actionName\":\"WRITEOFF\",\"timestamp\":\"2026-12-01T00:23:40.657617872Z\"}"
+}

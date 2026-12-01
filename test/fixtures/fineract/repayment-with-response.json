@@ -1,0 +1,9 @@
+{
+  "headers": {
+    "x-fineract-entity": "LOAN",
+    "x-fineract-action": "REPAYMENT",
+    "fineract-platform-tenantid": "default",
+    "content-type": "application/json; charset=UTF-8"
+  },
+  "body": "{\"request\":{\"locale\":\"en\",\"dateFormat\":\"dd MMMM yyyy\",\"externalId\":\"e2e-1796084763237-r\",\"transactionDate\":\"01 December 2026\",\"transactionAmount\":10},\"clientId\":1,\"officeId\":1,\"response\":{\"loanId\":4,\"changes\":{\"locale\":\"en\",\"dateFormat\":\"dd MMMM yyyy\",\"externalId\":\"e2e-1796084763237-r\",\"transactionDate\":\"01 December 2026\",\"transactionAmount\":\"10\"},\"clientId\":1,\"resourceId\":13,\"resourceExternalId\":\"e2e-1796084763237-r\"},\"createdBy\":1,\"timestamp\":\"2026-12-01T00:26:04.646786595Z\",\"actionName\":\"REPAYMENT\",\"entityName\":\"LOAN\",\"createdByName\":\"mifos\",\"createdByFullName\":\"App Administrator\"}"
+}

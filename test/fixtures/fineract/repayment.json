@@ -1,0 +1,9 @@
+{
+  "headers": {
+    "x-fineract-entity": "LOAN",
+    "x-fineract-action": "REPAYMENT",
+    "fineract-platform-tenantid": "default",
+    "content-type": "application/json; charset=UTF-8"
+  },
+  "body": "{\"createdByName\":\"mifos\",\"request\":{\"transactionDate\":\"01 December 2026\",\"transactionAmount\":15.0,\"dateFormat\":\"dd MMMM yyyy\",\"locale\":\"en\",\"externalId\":\"cap-repay-2\",\"note\":\"captured\"},\"createdBy\":1,\"entityName\":\"LOAN\",\"createdByFullName\":\"App Administrator\",\"actionName\":\"REPAYMENT\",\"timestamp\":\"2026-12-01T00:23:14.060239973Z\"}"
+}
