@@ -9,6 +9,7 @@ import { createDispatcher } from "./events/dispatcher.js";
 import { createApprovedHandler } from "./handlers/approved.js";
 import { createDisbursedHandler } from "./handlers/disbursed.js";
 import { createLoop } from "./loop.js";
+import { postRepayments } from "./post-repayments.js";
 import { pollRepayments } from "./repayments.js";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
@@ -62,7 +63,10 @@ const app = buildApp({
   },
 });
 const repayments = createLoop(
-  () => pollRepayments({ pool, stellar, treasury, usdc: loanDeps.usdc, startFrom: config.repayments.startFrom }),
+  async () => {
+    await pollRepayments({ pool, stellar, treasury, usdc: loanDeps.usdc, startFrom: config.repayments.startFrom });
+    await postRepayments({ pool, fineract });
+  },
   config.repayments.pollSeconds * 1000,
   (e) => app.log.error(e, "repayment poll failed"),
 );
