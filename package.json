@@ -14,7 +14,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "migrate": "tsx scripts/migrate.ts"
+    "migrate": "tsx scripts/migrate.ts",
+    "reconcile": "tsx src/cli/reconcile.ts"
   },
   "dependencies": {
     "@kopesha/fineract": "file:../fineract",

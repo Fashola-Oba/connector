@@ -1,7 +1,7 @@
 import { StrKey } from "@kopesha/stellar";
 import { z } from "zod";
 
-const NETWORKS = {
+export const NETWORKS = {
   testnet: {
     horizonUrl: "https://horizon-testnet.stellar.org",
     passphrase: "Test SDF Network ; September 2015",

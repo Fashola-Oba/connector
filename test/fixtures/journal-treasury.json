@@ -1,0 +1,141 @@
+{
+ "totalFilteredRecords": 4,
+ "pageItems": [
+  {
+   "id": 2,
+   "glAccountId": 1,
+   "glAccountCode": "11000",
+   "glAccountName": "Stellar treasury (USDC)",
+   "entryType": {
+    "id": 1,
+    "code": "journalEntryType.credit",
+    "value": "CREDIT"
+   },
+   "amount": 25.0,
+   "transactionId": "L1",
+   "entityType": {
+    "id": 1,
+    "code": "productType.loan",
+    "value": "LOAN"
+   },
+   "entityId": 2,
+   "reversed": false,
+   "manualEntry": false,
+   "transactionDate": [
+    2026,
+    12,
+    1
+   ],
+   "currency": {
+    "code": "USD",
+    "name": "US Dollar",
+    "decimalPlaces": 2,
+    "displaySymbol": "$",
+    "nameCode": "currency.USD",
+    "displayLabel": "US Dollar ($)"
+   }
+  },
+  {
+   "id": 5,
+   "glAccountId": 1,
+   "glAccountCode": "11000",
+   "glAccountName": "Stellar treasury (USDC)",
+   "entryType": {
+    "id": 2,
+    "code": "journalEntrytType.debit",
+    "value": "DEBIT"
+   },
+   "amount": 10.0,
+   "transactionId": "L3",
+   "entityType": {
+    "id": 1,
+    "code": "productType.loan",
+    "value": "LOAN"
+   },
+   "entityId": 2,
+   "reversed": false,
+   "manualEntry": false,
+   "transactionDate": [
+    2026,
+    12,
+    1
+   ],
+   "currency": {
+    "code": "USD",
+    "name": "US Dollar",
+    "decimalPlaces": 2,
+    "displaySymbol": "$",
+    "nameCode": "currency.USD",
+    "displayLabel": "US Dollar ($)"
+   }
+  },
+  {
+   "id": 7,
+   "glAccountId": 1,
+   "glAccountCode": "11000",
+   "glAccountName": "Stellar treasury (USDC)",
+   "entryType": {
+    "id": 2,
+    "code": "journalEntrytType.debit",
+    "value": "DEBIT"
+   },
+   "amount": 5.0,
+   "transactionId": "L4",
+   "entityType": {
+    "id": 1,
+    "code": "productType.loan",
+    "value": "LOAN"
+   },
+   "entityId": 2,
+   "reversed": false,
+   "manualEntry": false,
+   "transactionDate": [
+    2026,
+    12,
+    1
+   ],
+   "currency": {
+    "code": "USD",
+    "name": "US Dollar",
+    "decimalPlaces": 2,
+    "displaySymbol": "$",
+    "nameCode": "currency.USD",
+    "displayLabel": "US Dollar ($)"
+   }
+  },
+  {
+   "id": 9,
+   "glAccountId": 1,
+   "glAccountCode": "11000",
+   "glAccountName": "Stellar treasury (USDC)",
+   "entryType": {
+    "id": 1,
+    "code": "journalEntryType.credit",
+    "value": "CREDIT"
+   },
+   "amount": 5.0,
+   "transactionId": "L4",
+   "entityType": {
+    "id": 1,
+    "code": "productType.loan",
+    "value": "LOAN"
+   },
+   "entityId": 2,
+   "reversed": false,
+   "manualEntry": false,
+   "transactionDate": [
+    2026,
+    12,
+    1
+   ],
+   "currency": {
+    "code": "USD",
+    "name": "US Dollar",
+    "decimalPlaces": 2,
+    "displaySymbol": "$",
+    "nameCode": "currency.USD",
+    "displayLabel": "US Dollar ($)"
+   }
+  }
+ ]
+}
