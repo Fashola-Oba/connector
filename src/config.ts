@@ -1,3 +1,4 @@
+import { StrKey } from "@kopesha/stellar";
 import { z } from "zod";
 
 const NETWORKS = {
@@ -17,7 +18,10 @@ const schema = z.object({
 
   STELLAR_NETWORK: z.enum(["testnet", "public"]).default("testnet"),
   HORIZON_URL: z.url().optional(),
-  TREASURY_SECRET: z.string().regex(/^S[A-Z2-7]{55}$/, "not a valid Stellar secret key"),
+  // checked with its checksum, so a mistyped key stops the app at boot
+  TREASURY_SECRET: z.string().refine((v) => StrKey.isValidEd25519SecretSeed(v), "not a valid Stellar secret key"),
+  USDC_ISSUER: z.string().refine((v) => StrKey.isValidEd25519PublicKey(v), "not a valid Stellar public key"),
+  USDC_CODE: z.string().regex(/^[A-Za-z0-9]{1,12}$/, "1 to 12 letters or digits").default("USDC"),
 
   FINERACT_BASE_URL: z.url().default("http://localhost:8080"),
   FINERACT_TENANT: z.string().min(1).default("default"),
@@ -36,6 +40,7 @@ export type Config = {
     horizonUrl: string;
     passphrase: string;
     treasurySecret: string;
+    usdc: { code: string; issuer: string };
   };
   fineract: {
     baseUrl: string;
@@ -69,6 +74,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       horizonUrl: e.HORIZON_URL ?? net.horizonUrl,
       passphrase: net.passphrase,
       treasurySecret: e.TREASURY_SECRET,
+      usdc: { code: e.USDC_CODE, issuer: e.USDC_ISSUER },
     },
     fineract: {
       baseUrl: e.FINERACT_BASE_URL.replace(/\/+$/, ""),
@@ -84,7 +90,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
 export function describeConfig(c: Config) {
   return {
     port: c.port,
-    stellar: { network: c.stellar.network, horizonUrl: c.stellar.horizonUrl },
+    stellar: { network: c.stellar.network, horizonUrl: c.stellar.horizonUrl, usdc: c.stellar.usdc },
     fineract: { baseUrl: c.fineract.baseUrl, tenant: c.fineract.tenant },
   };
 }

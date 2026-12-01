@@ -1,8 +1,12 @@
 import { existsSync } from "node:fs";
+import { createFineractClient } from "@kopesha/fineract";
+import { Asset, Keypair, createStellar } from "@kopesha/stellar";
 import { buildApp } from "./app.js";
 import { ConfigError, describeConfig, loadConfig } from "./config.js";
 import { migrate } from "./db/migrate.js";
 import { createPool } from "./db/pool.js";
+import { createDispatcher } from "./events/dispatcher.js";
+import { createApprovedHandler } from "./handlers/approved.js";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
 
@@ -20,13 +24,42 @@ try {
 const pool = createPool(config.databaseUrl);
 await migrate(pool);
 
+const fineract = createFineractClient(config.fineract);
+const stellar = createStellar({ horizonUrl: config.stellar.horizonUrl, passphrase: config.stellar.passphrase });
+const treasury = Keypair.fromSecret(config.stellar.treasurySecret).publicKey();
+
+const loanDeps = {
+  pool,
+  fineract,
+  stellar,
+  treasury,
+  usdc: new Asset(config.stellar.usdc.code, config.stellar.usdc.issuer),
+  currency: "USD",
+  addressTable: "stellar_client",
+};
+
+// both closures only run after app exists
+const dispatcher = createDispatcher({
+  pool,
+  handlers: { "LOAN:APPROVE": createApprovedHandler(loanDeps) },
+  log: (msg, extra) => app.log.warn(extra ?? {}, msg),
+});
+
 const app = buildApp({
-  webhook: { pool, secret: config.webhookSecret, tenant: config.fineract.tenant },
+  webhook: {
+    pool,
+    secret: config.webhookSecret,
+    tenant: config.fineract.tenant,
+    onAccepted: () => void dispatcher.drain().catch((e) => app.log.error(e)),
+  },
 });
 app.addHook("onClose", async () => {
+  await dispatcher.stop();
   await pool.end();
 });
-app.log.info(describeConfig(config), "starting kopesha connector");
+
+app.log.info({ ...describeConfig(config), treasury }, "starting kopesha connector");
+dispatcher.start();
 
 app.listen({ port: config.port, host: "0.0.0.0" }).catch((err) => {
   app.log.error(err);

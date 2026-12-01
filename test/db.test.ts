@@ -50,7 +50,7 @@ describe.skipIf(!url)("database schema", () => {
   it("is a no-op the second time", async () => {
     expect(await migrate(pool)).toEqual([]);
     const { rows } = await pool.query("select name from schema_migrations");
-    expect(rows).toEqual([{ name: "0001_init.sql" }]);
+    expect(rows.map((r) => r.name).sort()).toEqual(["0001_init.sql", "0002_event_retries.sql"]);
   });
 
   it("stores a replayed webhook only once", async () => {

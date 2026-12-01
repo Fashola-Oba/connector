@@ -1,12 +1,14 @@
+import { Keypair } from "@kopesha/stellar";
 import { describe, expect, it } from "vitest";
 import { ConfigError, describeConfig, loadConfig } from "../src/config.js";
 
-// well formed but not a real key
-const FAKE_SECRET = "S" + "A".repeat(55);
+// generated here, never a real account
+const FAKE_SECRET = Keypair.random().secret();
 
 const base = {
   DATABASE_URL: "postgres://u:p@localhost:5433/kopesha",
   TREASURY_SECRET: FAKE_SECRET,
+  USDC_ISSUER: Keypair.random().publicKey(),
   WEBHOOK_SECRET: "0123456789abcdef",
 };
 
@@ -18,6 +20,18 @@ describe("loadConfig", () => {
     expect(c.stellar.horizonUrl).toBe("https://horizon-testnet.stellar.org");
     expect(c.stellar.passphrase).toBe("Test SDF Network ; September 2015");
     expect(c.fineract.tenant).toBe("default");
+    expect(c.stellar.usdc).toEqual({ code: "USDC", issuer: base.USDC_ISSUER });
+  });
+
+  it("rejects a secret key with a bad checksum, not just a bad shape", () => {
+    const wrong = "S" + "A".repeat(55);
+    expect(() => loadConfig({ ...base, TREASURY_SECRET: wrong })).toThrow(ConfigError);
+  });
+
+  it("rejects a bad USDC issuer or code", () => {
+    expect(() => loadConfig({ ...base, USDC_ISSUER: "GNOPE" })).toThrow(ConfigError);
+    expect(() => loadConfig({ ...base, USDC_CODE: "not a code" })).toThrow(ConfigError);
+    expect(() => loadConfig({ ...base, USDC_ISSUER: undefined })).toThrow(ConfigError);
   });
 
   it("switches passphrase and horizon with the network", () => {
@@ -39,6 +53,7 @@ describe("loadConfig", () => {
       const problems = (e as ConfigError).problems.join("\n");
       expect(problems).toContain("DATABASE_URL");
       expect(problems).toContain("TREASURY_SECRET");
+      expect(problems).toContain("USDC_ISSUER");
       expect(problems).toContain("WEBHOOK_SECRET");
     }
   });

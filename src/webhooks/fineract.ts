@@ -7,6 +7,8 @@ export interface WebhookOptions {
   /** the token Fineract has in its payload URL */
   secret: string;
   tenant: string;
+  /** called after a new event is stored, to start processing without waiting for the timer */
+  onAccepted?: () => void;
 }
 
 // compare digests so the length of the secret does not leak through timing
@@ -56,6 +58,8 @@ export async function fineractWebhook(app: FastifyInstance, opts: WebhookOptions
        returning id`,
       [dedupeKey(entity, action, tenant, raw), entity, action, JSON.stringify(payload)],
     );
-    return { status: res.rowCount === 0 ? "duplicate" : "accepted" };
+    if (res.rowCount === 0) return { status: "duplicate" };
+    opts.onAccepted?.();
+    return { status: "accepted" };
   });
 }

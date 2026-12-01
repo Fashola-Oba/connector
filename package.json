@@ -17,6 +17,8 @@
     "migrate": "tsx scripts/migrate.ts"
   },
   "dependencies": {
+    "@kopesha/fineract": "file:../fineract",
+    "@kopesha/stellar": "file:../stellar",
     "fastify": "^5.12.8",
     "pg": "^8.23.1",
     "zod": "^4.6.7"

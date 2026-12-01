@@ -3,7 +3,7 @@ import type { Pool } from "./db/pool.js";
 import { fineractWebhook } from "./webhooks/fineract.js";
 
 export interface AppOptions {
-  webhook?: { pool: Pool; secret: string; tenant: string };
+  webhook?: { pool: Pool; secret: string; tenant: string; onAccepted?: () => void };
 }
 
 export function buildApp(opts: AppOptions = {}) {
