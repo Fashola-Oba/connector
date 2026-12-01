@@ -28,6 +28,14 @@ describe("loadConfig", () => {
     expect(() => loadConfig({ ...base, TREASURY_SECRET: wrong })).toThrow(ConfigError);
   });
 
+  it("defaults the repayment poll to every 5 seconds from now, and takes overrides", () => {
+    expect(loadConfig(base).repayments).toEqual({ pollSeconds: 5, startFrom: "now" });
+    const c = loadConfig({ ...base, REPAYMENT_POLL_SECONDS: "30", REPAYMENT_START_FROM: "beginning" });
+    expect(c.repayments).toEqual({ pollSeconds: 30, startFrom: "beginning" });
+    expect(() => loadConfig({ ...base, REPAYMENT_POLL_SECONDS: "0" })).toThrow(ConfigError);
+    expect(() => loadConfig({ ...base, REPAYMENT_START_FROM: "yesterday" })).toThrow(ConfigError);
+  });
+
   it("rejects a bad USDC issuer or code", () => {
     expect(() => loadConfig({ ...base, USDC_ISSUER: "GNOPE" })).toThrow(ConfigError);
     expect(() => loadConfig({ ...base, USDC_CODE: "not a code" })).toThrow(ConfigError);

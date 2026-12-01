@@ -29,6 +29,10 @@ const schema = z.object({
   FINERACT_PASSWORD: z.string().min(1).default("password"),
 
   // goes into a url path, so keep it to url safe characters
+  // how often to look for new repayments, and where to begin the very first time
+  REPAYMENT_POLL_SECONDS: z.coerce.number().int().min(1).max(3600).default(5),
+  REPAYMENT_START_FROM: z.enum(["now", "beginning"]).default("now"),
+
   WEBHOOK_SECRET: z.string().regex(/^[A-Za-z0-9_-]{16,}$/, "must be 16+ characters of letters, digits, _ or -"),
 });
 
@@ -48,6 +52,7 @@ export type Config = {
     user: string;
     password: string;
   };
+  repayments: { pollSeconds: number; startFrom: "now" | "beginning" };
   webhookSecret: string;
 };
 
@@ -82,6 +87,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       user: e.FINERACT_USER,
       password: e.FINERACT_PASSWORD,
     },
+    repayments: { pollSeconds: e.REPAYMENT_POLL_SECONDS, startFrom: e.REPAYMENT_START_FROM },
     webhookSecret: e.WEBHOOK_SECRET,
   };
 }

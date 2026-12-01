@@ -8,6 +8,8 @@ import { createPool } from "./db/pool.js";
 import { createDispatcher } from "./events/dispatcher.js";
 import { createApprovedHandler } from "./handlers/approved.js";
 import { createDisbursedHandler } from "./handlers/disbursed.js";
+import { createLoop } from "./loop.js";
+import { pollRepayments } from "./repayments.js";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
 
@@ -59,13 +61,21 @@ const app = buildApp({
     onAccepted: () => void dispatcher.drain().catch((e) => app.log.error(e)),
   },
 });
+const repayments = createLoop(
+  () => pollRepayments({ pool, stellar, treasury, usdc: loanDeps.usdc, startFrom: config.repayments.startFrom }),
+  config.repayments.pollSeconds * 1000,
+  (e) => app.log.error(e, "repayment poll failed"),
+);
+
 app.addHook("onClose", async () => {
+  await repayments.stop();
   await dispatcher.stop();
   await pool.end();
 });
 
 app.log.info({ ...describeConfig(config), treasury }, "starting kopesha connector");
 dispatcher.start();
+repayments.start();
 
 app.listen({ port: config.port, host: "0.0.0.0" }).catch((err) => {
   app.log.error(err);
