@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { PermanentError, createDispatcher, type Handler } from "../src/events/dispatcher.js";
+import { DeferError, PermanentError, createDispatcher, type Handler } from "../src/events/dispatcher.js";
 import { TEST_DATABASE_URL, createTestDb } from "./helpers/db.js";
 
 describe.skipIf(!TEST_DATABASE_URL)("dispatcher", () => {
@@ -112,6 +112,23 @@ describe.skipIf(!TEST_DATABASE_URL)("dispatcher", () => {
     expect((await row(id)).processed_at).not.toBeNull();
     const { rows } = await db.pool.query("select kind, fineract_loan_id, detail from exceptions");
     expect(rows).toEqual([{ kind: "loan_not_found", fineract_loan_id: "12", detail: { message: "no such loan" } }]);
+  });
+
+  it("parks a deferred event without using up its attempts or raising anything", async () => {
+    const id = await add("LOAN", "DISBURSE");
+    const handler = vi.fn(async () => {
+      throw new DeferError("borrower not ready", 600);
+    });
+    const d = make({ "LOAN:DISBURSE": handler }, { maxAttempts: 2 });
+    await d.drain();
+    await d.drain();
+    expect(handler).toHaveBeenCalledTimes(1);
+    const r = await row(id);
+    expect(r.attempts).toBe(0);
+    expect(r.processed_at).toBeNull();
+    expect(r.error).toBe("borrower not ready");
+    expect(new Date(r.next_attempt_at).getTime()).toBeGreaterThan(Date.now() + 500_000);
+    expect(await exceptions()).toEqual([]);
   });
 
   it("shares one pass between overlapping drains", async () => {

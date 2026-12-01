@@ -7,6 +7,7 @@ import { migrate } from "./db/migrate.js";
 import { createPool } from "./db/pool.js";
 import { createDispatcher } from "./events/dispatcher.js";
 import { createApprovedHandler } from "./handlers/approved.js";
+import { createDisbursedHandler } from "./handlers/disbursed.js";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
 
@@ -26,7 +27,8 @@ await migrate(pool);
 
 const fineract = createFineractClient(config.fineract);
 const stellar = createStellar({ horizonUrl: config.stellar.horizonUrl, passphrase: config.stellar.passphrase });
-const treasury = Keypair.fromSecret(config.stellar.treasurySecret).publicKey();
+const treasuryKey = Keypair.fromSecret(config.stellar.treasurySecret);
+const treasury = treasuryKey.publicKey();
 
 const loanDeps = {
   pool,
@@ -37,11 +39,15 @@ const loanDeps = {
   currency: "USD",
   addressTable: "stellar_client",
 };
+const payoutDeps = { ...loanDeps, treasuryKey };
 
 // both closures only run after app exists
 const dispatcher = createDispatcher({
   pool,
-  handlers: { "LOAN:APPROVE": createApprovedHandler(loanDeps) },
+  handlers: {
+    "LOAN:APPROVE": createApprovedHandler(loanDeps),
+    "LOAN:DISBURSE": createDisbursedHandler(payoutDeps),
+  },
   log: (msg, extra) => app.log.warn(extra ?? {}, msg),
 });
 

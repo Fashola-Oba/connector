@@ -1,10 +1,10 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createPool, type Pool } from "../src/db/pool.js";
-import { migrate } from "../src/db/migrate.js";
+import { MIGRATIONS_DIR, migrate } from "../src/db/migrate.js";
 
 // needs a real Postgres: TEST_DATABASE_URL=postgres://user:pass@localhost:5432/db npm test
 const url = process.env.TEST_DATABASE_URL;
@@ -50,7 +50,7 @@ describe.skipIf(!url)("database schema", () => {
   it("is a no-op the second time", async () => {
     expect(await migrate(pool)).toEqual([]);
     const { rows } = await pool.query("select name from schema_migrations");
-    expect(rows.map((r) => r.name).sort()).toEqual(["0001_init.sql", "0002_event_retries.sql"]);
+    expect(rows.map((r) => r.name).sort()).toEqual(readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith(".sql")).sort());
   });
 
   it("stores a replayed webhook only once", async () => {

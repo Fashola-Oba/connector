@@ -24,6 +24,20 @@ export class PermanentError extends Error {
   }
 }
 
+/**
+ * Throw this when the work cannot happen yet but nothing is wrong with the event, for example a
+ * borrower who has not set up their wallet. The event waits and its attempts are not used up.
+ */
+export class DeferError extends Error {
+  constructor(
+    message: string,
+    public readonly seconds = 300,
+  ) {
+    super(message);
+    this.name = "DeferError";
+  }
+}
+
 export interface DispatcherOptions {
   pool: Pool;
   /** keyed "ENTITY:ACTION", events with no handler are closed without doing anything */
@@ -72,6 +86,15 @@ export function createDispatcher(opts: DispatcherOptions) {
       if (e instanceof PermanentError) {
         await raiseException(opts.pool, { kind: e.kind, fineractLoanId: e.fineractLoanId, eventId: ev.id, detail: { message } });
         await finish(ev.id, message);
+        return;
+      }
+      if (e instanceof DeferError) {
+        await opts.pool.query(
+          `update webhook_events
+           set attempts = greatest(attempts - 1, 0), error = $2, next_attempt_at = now() + make_interval(secs => $3)
+           where id = $1`,
+          [ev.id, message, e.seconds],
+        );
         return;
       }
       log("event handler failed", { id: ev.id, attempt: ev.attempts, message });
