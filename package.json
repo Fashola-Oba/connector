@@ -18,8 +18,8 @@
     "reconcile": "tsx src/cli/reconcile.ts"
   },
   "dependencies": {
-    "@kopesha/fineract": "file:../fineract",
-    "@kopesha/stellar": "file:../stellar",
+    "@kopesha/fineract": "git+https://github.com/kopesha/fineract.git#v0.1.0",
+    "@kopesha/stellar": "git+https://github.com/kopesha/stellar.git#v0.1.0",
     "fastify": "^5.12.8",
     "pg": "^8.23.1",
     "zod": "^4.6.7"

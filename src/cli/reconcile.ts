@@ -54,7 +54,9 @@ try {
   }
   process.exitCode = report.summary.byStatus.matched === report.summary.total ? 0 : 1;
 } catch (e) {
-  console.error(e instanceof Error ? e.message : e);
+  // "fetch failed" alone says nothing, the cause says what could not be reached
+  const cause = e instanceof Error && e.cause instanceof Error ? ` (${e.cause.message})` : "";
+  console.error(`${e instanceof Error ? e.message : e}${cause}`);
   process.exitCode = 2;
 } finally {
   await pool.end();
