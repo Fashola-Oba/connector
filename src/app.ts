@@ -1,7 +1,7 @@
 import type { Writable } from "node:stream";
 import Fastify from "fastify";
 import type { Pool } from "./db/pool.js";
-import { reqSerializer } from "./logging.js";
+import { makeReqSerializer } from "./logging.js";
 import { fineractWebhook } from "./webhooks/fineract.js";
 
 export interface AppOptions {
@@ -14,13 +14,17 @@ export function buildApp(opts: AppOptions = {}) {
   const app = Fastify({
     logger:
       opts.logStream || process.env.NODE_ENV !== "test"
-        ? { serializers: { req: reqSerializer }, ...(opts.logStream ? { stream: opts.logStream } : {}) }
+        ? { serializers: { req: makeReqSerializer(opts.webhook?.secret) }, ...(opts.logStream ? { stream: opts.logStream } : {}) }
         : false,
     // Fineract posts to the url with a trailing slash
     routerOptions: { ignoreTrailingSlash: true },
   });
 
   app.get("/health", async () => ({ status: "ok" }));
+
+  // Fastify's own 404 writes the raw url into the log, which would print the webhook secret.
+  // Fineract sends a GET to the webhook url when a hook is saved, so this does happen.
+  app.setNotFoundHandler((_req, reply) => reply.code(404).send({ error: "not found" }));
 
   if (opts.webhook) app.register(fineractWebhook, opts.webhook);
 
