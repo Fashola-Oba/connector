@@ -14,6 +14,7 @@ import { pollRepayments } from "./repayments.js";
 import { gather } from "./reconcile/gather.js";
 import { reconcile } from "./reconcile/engine.js";
 import { storeReconciliationRun } from "./reconcile/schedule.js";
+import { sendReconcileAlert } from "./reconcile/alert.js";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
 
@@ -78,7 +79,9 @@ const repayments = createLoop(
 const reconciliation = config.reconciliation.everyMinutes ? createLoop(
   () => storeReconciliationRun(pool, async () => {
     const result = await gather({ pool, fineract, stellar, treasury, usdc: loanDeps.usdc, glCode: config.reconciliation.glCode });
-    return reconcile(result.input);
+    const report = reconcile(result.input);
+    await sendReconcileAlert(report, config.reconciliation.alertUrl, { log: (message) => app.log.warn(message) });
+    return report;
   }, config.reconciliation.retentionDays),
   config.reconciliation.everyMinutes * 60_000,
   () => app.log.error("scheduled reconciliation could not store its result"),
