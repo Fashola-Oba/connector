@@ -1,4 +1,6 @@
 import type { Writable } from "node:stream";
+import { randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
 import Fastify from "fastify";
 import type { Pool } from "./db/pool.js";
 import { makeReqSerializer } from "./logging.js";
@@ -30,6 +32,11 @@ export function buildApp(opts: AppOptions = {}) {
 
   if (opts.webhook) app.register(fineractWebhook, opts.webhook);
   if (opts.admin?.token) app.register(adminExceptions, opts.admin);
+  if (opts.admin?.token) app.get("/admin", async (_req, reply) => {
+    const nonce = randomBytes(18).toString("base64");
+    const page = readFileSync(new URL("./admin/page.html", import.meta.url), "utf8").replaceAll("__NONCE__", nonce);
+    return reply.header("content-security-policy", `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`).header("cache-control", "no-store").type("text/html; charset=utf-8").send(page);
+  });
 
   return app;
 }
