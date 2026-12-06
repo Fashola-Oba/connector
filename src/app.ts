@@ -3,6 +3,7 @@ import Fastify from "fastify";
 import type { Pool } from "./db/pool.js";
 import { makeReqSerializer } from "./logging.js";
 import { fineractWebhook } from "./webhooks/fineract.js";
+import { adminExceptions } from "./admin/exceptions.js";
 import { safeEqual } from "./webhooks/fineract.js";
 
 export interface AppOptions {
@@ -29,6 +30,7 @@ export function buildApp(opts: AppOptions = {}) {
   app.setNotFoundHandler((_req, reply) => reply.code(404).send({ error: "not found" }));
 
   if (opts.webhook) app.register(fineractWebhook, opts.webhook);
+  if (opts.admin?.token) app.register(adminExceptions, opts.admin);
   if (opts.admin?.token) {
     const { pool, token } = opts.admin;
     app.get("/admin/reconciliation/latest", async (req, reply) => {
