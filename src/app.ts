@@ -4,6 +4,7 @@ import type { Pool } from "./db/pool.js";
 import { makeReqSerializer } from "./logging.js";
 import { fineractWebhook } from "./webhooks/fineract.js";
 import { adminExceptions } from "./admin/exceptions.js";
+import { safeEqual } from "./webhooks/fineract.js";
 
 export interface AppOptions {
   /** send logs here instead of stdout, for tests */
@@ -30,6 +31,15 @@ export function buildApp(opts: AppOptions = {}) {
 
   if (opts.webhook) app.register(fineractWebhook, opts.webhook);
   if (opts.admin?.token) app.register(adminExceptions, opts.admin);
+  if (opts.admin?.token) {
+    const { pool, token } = opts.admin;
+    app.get("/admin/reconciliation/latest", async (req, reply) => {
+      const auth = req.headers.authorization ?? "";
+      if (!auth.startsWith("Bearer ") || !safeEqual(auth.slice(7), token)) return reply.code(401).send({ error: "unauthorized" });
+      const { rows } = await pool.query("select * from reconciliation_runs order by created_at desc, id desc limit 1");
+      return rows[0] ?? reply.code(404).send({ error: "no reconciliation runs" });
+    });
+  }
 
   return app;
 }
