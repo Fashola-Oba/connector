@@ -13,13 +13,13 @@ import { ConfigError } from "../config.js";
 import { createPool } from "../db/pool.js";
 import { reconcile } from "../reconcile/engine.js";
 import { loadReconcileConfig } from "../reconcile/config.js";
-import { toCsv, toJson, toText, type ReportMeta } from "../reconcile/format.js";
+import { onlyProblems, toCsv, toJson, toText, type ReportMeta } from "../reconcile/format.js";
 import { gather } from "../reconcile/gather.js";
 import { sendReconcileAlert } from "../reconcile/alert.js";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
 
-const { values } = parseArgs({ options: { format: { type: "string", default: "text" }, out: { type: "string" }, alert: { type: "boolean", default: false } } });
+const { values } = parseArgs({ options: { format: { type: "string", default: "text" }, out: { type: "string" }, "only-problems": { type: "boolean", default: false }, alert: { type: "boolean", default: false } } });
 if (!["text", "json", "csv"].includes(values.format!)) {
   console.error("--format must be text, json or csv");
   process.exit(2);
@@ -46,7 +46,8 @@ try {
   const report = reconcile(g.input);
   if (values.alert) await sendReconcileAlert(report, config.alertUrl);
   const meta: ReportMeta = { generatedAt: new Date().toISOString(), treasury: config.treasury, glAccount: g.glAccount, ignoredTopups: g.ignoredTopups };
-  const text = values.format === "json" ? toJson(report, meta) : values.format === "csv" ? toCsv(report) : toText(report, meta);
+  const output = values["only-problems"] && values.format !== "text" ? onlyProblems(report) : report;
+  const text = values.format === "json" ? toJson(output, meta) : values.format === "csv" ? toCsv(output) : toText(output, meta);
 
   if (values.out) {
     writeFileSync(values.out, text);
