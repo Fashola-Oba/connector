@@ -118,6 +118,11 @@ chooses the treasury GL account. Set `ADMIN_TOKEN` to enable the authenticated
 `GET /admin/reconciliation/latest` endpoint; send it as a bearer token.
 Set `RECONCILE_ALERT_URL` to receive a JSON alert for discrepancies in scheduled runs.
 Use `npm run reconcile -- --alert` to send an alert from a manual run as well.
+With `ADMIN_TOKEN` set, send it as a bearer token to use `GET /admin/exceptions`
+and `GET /admin/exceptions/:id`. Resolve an exception with
+`POST /admin/exceptions/:id/resolve` and JSON `{ "actor": "operator", "note": "reason" }`.
+`POST /admin/repayments/:id/retry` and `POST /admin/payouts/:id/retry` refuse
+completed work and use the same guards as the retry command.
 
 It takes the same environment as the connector, but only needs the treasury's *public* address
 (`TREASURY_ADDRESS`, or it derives it from `TREASURY_SECRET`), and `RECONCILE_GL_CODE` for the Fineract GL
